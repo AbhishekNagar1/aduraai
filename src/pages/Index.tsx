@@ -4,19 +4,19 @@ import { SignUpForm } from "@/components/SignUpForm";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="flex w-full max-w-[1200px] gap-8 items-stretch">
+    <div className="flex min-h-screen bg-background">
+      <div className="flex w-full min-h-[100vh] items-stretch">
         {/* Left side - Large image */}
-        <div className="hidden lg:flex flex-1 items-center justify-center">
+        <div className="hidden lg:flex w-1/2 p-6">
           <img
             src={leftSideImage}
             alt="Adura AI community"
-            className="w-full h-full max-h-[850px] object-contain rounded-3xl"
+            className="w-full h-full object-cover rounded-3xl"
           />
         </div>
 
         {/* Right side - Sign up form */}
-        <div className="flex flex-1 flex-col items-center justify-center px-4 py-8">
+        <div className="flex w-full lg:w-1/2 flex-col items-center justify-center px-8 py-8">
           <img src={logo} alt="Adura AI Logo" className="w-16 h-16 mb-4" />
           <h1 className="text-4xl font-bold text-foreground">Welcome to</h1>
           <h2 className="text-4xl font-bold text-accent mb-6">Adura AI</h2>
