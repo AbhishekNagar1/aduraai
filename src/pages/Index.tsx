@@ -19,7 +19,7 @@ const Index = () => {
         <div className="flex w-full lg:w-1/2 flex-col items-center justify-center px-8 py-8">
           <img src={logo} alt="Adura AI Logo" className="w-16 h-16 mb-4" />
           <h1 className="text-4xl font-bold text-foreground">Welcome to</h1>
-          <h2 className="text-4xl font-bold text-accent mb-6">Adura AI</h2>
+          <h2 className="text-4xl font-bold mb-6 bg-gradient-to-r from-gray-400 to-gray-200 bg-clip-text text-transparent">Adura AI</h2>
 
           <SignUpForm />
         </div>
