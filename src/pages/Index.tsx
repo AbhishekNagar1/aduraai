@@ -1,5 +1,5 @@
-import leftSideImage from "@/assets/left-side-image.png";
-import logo from "@/assets/logo.png";
+import leftSideImage from "@/assets/left-side-image.svg";
+import logo from "@/assets/logo.svg";
 import { SignUpForm } from "@/components/SignUpForm";
 
 const Index = () => {
