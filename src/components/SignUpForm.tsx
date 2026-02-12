@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import googleLogo from "@/assets/google-logo.svg";
+import appleLogo from "@/assets/apple-logo.svg";
+import microsoftLogo from "@/assets/microsoft-logo.svg";
 
 export const SignUpForm = () => {
   const [formData, setFormData] = useState({
@@ -93,14 +96,14 @@ export const SignUpForm = () => {
       <p className="text-sm text-muted-foreground text-center mt-4">Or</p>
 
       <div className="flex items-center justify-center gap-4 mt-3">
-        <button className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-lg hover:opacity-90 transition-opacity">
-          
+        <button className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90 transition-opacity">
+          <img src={appleLogo} alt="Apple" className="w-5 h-5" />
         </button>
-        <button className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-lg hover:opacity-90 transition-opacity">
-          G
+        <button className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90 transition-opacity">
+          <img src={googleLogo} alt="Google" className="w-5 h-5" />
         </button>
-        <button className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-lg hover:opacity-90 transition-opacity">
-          ⊞
+        <button className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90 transition-opacity">
+          <img src={microsoftLogo} alt="Microsoft" className="w-5 h-5" />
         </button>
       </div>
 
