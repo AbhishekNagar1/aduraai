@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, ExternalLink } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import googleLogo from "@/assets/google-logo.svg";
 import appleLogo from "@/assets/apple-logo.svg";
 import microsoftLogo from "@/assets/microsoft-logo.svg";
@@ -8,6 +9,7 @@ type FormView = "signup" | "login" | "forgot";
 
 export const SignUpForm = () => {
   const [view, setView] = useState<FormView>("signup");
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -22,6 +24,11 @@ export const SignUpForm = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (view === "signup") {
+      navigate("/plans");
+    } else if (view === "login") {
+      navigate("/dashboard");
+    }
   };
 
   const inputClass =
@@ -37,105 +44,40 @@ export const SignUpForm = () => {
         {view === "signup" && (
           <>
             <div className="flex gap-3">
-              <input
-                type="text"
-                placeholder="First Name"
-                value={formData.firstName}
-                onChange={(e) => handleChange("firstName", e.target.value)}
-                className={`flex-1 ${inputClass}`}
-              />
-              <input
-                type="text"
-                placeholder="Last Name"
-                value={formData.lastName}
-                onChange={(e) => handleChange("lastName", e.target.value)}
-                className={`flex-1 ${inputClass}`}
-              />
+              <input type="text" placeholder="First Name" value={formData.firstName} onChange={(e) => handleChange("firstName", e.target.value)} className={`flex-1 ${inputClass}`} />
+              <input type="text" placeholder="Last Name" value={formData.lastName} onChange={(e) => handleChange("lastName", e.target.value)} className={`flex-1 ${inputClass}`} />
             </div>
-            <input
-              type="email"
-              placeholder="Mail ID"
-              value={formData.email}
-              onChange={(e) => handleChange("email", e.target.value)}
-              className={inputClass}
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              value={formData.password}
-              onChange={(e) => handleChange("password", e.target.value)}
-              className={inputClass}
-            />
+            <input type="email" placeholder="Mail ID" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} className={inputClass} />
+            <input type="password" placeholder="Password" value={formData.password} onChange={(e) => handleChange("password", e.target.value)} className={inputClass} />
             <div className="flex gap-3">
               <div className="flex items-center gap-1 rounded-full border border-border px-4 py-3 text-sm">
                 <span>🇮🇳</span>
                 <span className="text-muted-foreground">▾</span>
               </div>
-              <input
-                type="tel"
-                placeholder="Phone Number"
-                value={formData.phone}
-                onChange={(e) => handleChange("phone", e.target.value)}
-                className={`flex-1 ${inputClass}`}
-              />
+              <input type="tel" placeholder="Phone Number" value={formData.phone} onChange={(e) => handleChange("phone", e.target.value)} className={`flex-1 ${inputClass}`} />
             </div>
           </>
         )}
 
         {view === "login" && (
           <>
-            <p className="text-sm text-foreground flex items-center gap-1">
-              <span className="text-muted-foreground">▾</span> Via Mail ID
-            </p>
-            <input
-              type="email"
-              placeholder="Mail ID"
-              value={formData.email}
-              onChange={(e) => handleChange("email", e.target.value)}
-              className={inputClass}
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              value={formData.password}
-              onChange={(e) => handleChange("password", e.target.value)}
-              className={inputClass}
-            />
-            <p className="text-sm text-foreground flex items-center gap-1">
-              <span className="text-muted-foreground">▾</span> Log In Via Phone Number
-            </p>
-            <button
-              type="button"
-              onClick={() => setView("forgot")}
-              className="text-sm font-semibold text-foreground underline underline-offset-4"
-            >
-              Forget Password
-            </button>
+            <p className="text-sm text-foreground flex items-center gap-1"><span className="text-muted-foreground">▾</span> Via Mail ID</p>
+            <input type="email" placeholder="Mail ID" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} className={inputClass} />
+            <input type="password" placeholder="Password" value={formData.password} onChange={(e) => handleChange("password", e.target.value)} className={inputClass} />
+            <p className="text-sm text-foreground flex items-center gap-1"><span className="text-muted-foreground">▾</span> Log In Via Phone Number</p>
+            <button type="button" onClick={() => setView("forgot")} className="text-sm font-semibold text-foreground underline underline-offset-4">Forget Password</button>
           </>
         )}
 
         {view === "forgot" && (
           <>
-            <p className="text-sm text-foreground flex items-center gap-1">
-              <span className="text-muted-foreground">▾</span> Via Mail ID
-            </p>
-            <input
-              type="email"
-              placeholder="Mail ID"
-              value={formData.email}
-              onChange={(e) => handleChange("email", e.target.value)}
-              className={inputClass}
-            />
-            <p className="text-sm text-foreground flex items-center gap-1">
-              <span className="text-muted-foreground">▾</span> Log In Via Phone Number
-            </p>
+            <p className="text-sm text-foreground flex items-center gap-1"><span className="text-muted-foreground">▾</span> Via Mail ID</p>
+            <input type="email" placeholder="Mail ID" value={formData.email} onChange={(e) => handleChange("email", e.target.value)} className={inputClass} />
+            <p className="text-sm text-foreground flex items-center gap-1"><span className="text-muted-foreground">▾</span> Log In Via Phone Number</p>
           </>
         )}
 
-        <button
-          type="submit"
-          className="w-full flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3.5 text-base font-semibold hover:opacity-90 transition-opacity mt-6"
-        >
+        <button type="submit" className="w-full flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3.5 text-base font-semibold hover:opacity-90 transition-opacity mt-6">
           {view === "forgot" ? "Send Link" : "Get Started"}
           {view === "forgot" ? <ExternalLink className="w-5 h-5" /> : <ArrowRight className="w-5 h-5" />}
         </button>
@@ -144,10 +86,7 @@ export const SignUpForm = () => {
       {view === "signup" && (
         <>
           <p className="text-sm text-muted-foreground text-center mt-4">Already have an account?</p>
-          <button
-            onClick={() => setView("login")}
-            className="w-full flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3.5 text-base font-semibold hover:opacity-90 transition-opacity mt-3"
-          >
+          <button onClick={() => setView("login")} className="w-full flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3.5 text-base font-semibold hover:opacity-90 transition-opacity mt-3">
             Log In <ArrowRight className="w-5 h-5" />
           </button>
         </>
@@ -156,10 +95,7 @@ export const SignUpForm = () => {
       {view === "login" && (
         <>
           <p className="text-sm text-muted-foreground text-center mt-4">Not have an account?</p>
-          <button
-            onClick={() => setView("signup")}
-            className="w-full flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3.5 text-base font-semibold hover:opacity-90 transition-opacity mt-3"
-          >
+          <button onClick={() => setView("signup")} className="w-full flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3.5 text-base font-semibold hover:opacity-90 transition-opacity mt-3">
             Sign Up <ArrowRight className="w-5 h-5" />
           </button>
         </>
