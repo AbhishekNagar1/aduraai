@@ -10,8 +10,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Settings, Bell, Palette, Shield, User, Image, Mail, Phone,
-  CreditCard, HelpCircle, FileText, Info, LogOut, Trash2, X
+  Settings, Palette, Shield, User, Image, Mail, Phone,
+  CreditCard, HelpCircle, FileText, Info, LogOut, Trash2
 } from "lucide-react";
 import profilePhoto from "@/assets/profile-photo.svg";
 
@@ -22,7 +22,6 @@ interface SettingsDialogProps {
 
 const sections = [
   { id: "general", label: "General", icon: Settings },
-  { id: "account", label: "Account", icon: User },
   { id: "personalization", label: "Personalization", icon: Palette },
   { id: "plans", label: "Plans & Billing", icon: CreditCard },
   { id: "support", label: "Support & Help", icon: HelpCircle },
@@ -36,6 +35,7 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
   const [name, setName] = useState("Abhishek Nagar");
   const [email, setEmail] = useState("abhishek@email.com");
   const [phone, setPhone] = useState("+91 9876543210");
+  const [saved, setSaved] = useState(false);
 
   const handleLogout = () => {
     setConfirmAction(null);
@@ -49,6 +49,11 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
     navigate("/");
   };
 
+  const handleSave = () => {
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
   return (
     <>
       <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
@@ -58,11 +63,7 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
           <div className="flex h-full">
             {/* Sidebar */}
             <div className="w-[200px] border-r border-border p-4 flex flex-col gap-1 bg-muted/30">
-              <div className="flex items-center justify-between mb-4">
-                <button onClick={onClose}>
-                  <X className="w-4 h-4 text-muted-foreground" />
-                </button>
-              </div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3 px-3">Settings</p>
               {sections.map((s) => (
                 <button
                   key={s.id}
@@ -106,45 +107,13 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
                       <Input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" />
                     </div>
                   </div>
-                  <div className="pt-2">
+                  <div className="flex items-center justify-between pt-2">
                     <p className="text-xs text-muted-foreground">Version 1.0.0</p>
-                  </div>
-                </div>
-              )}
-
-              {activeSection === "account" && (
-                <div className="space-y-6">
-                  <h2 className="text-lg font-semibold text-foreground">Account</h2>
-                  <div className="space-y-3">
-                    {[
-                      { icon: Image, label: "Change Profile Image", desc: "Upload a new photo" },
-                      { icon: User, label: "Change Name", desc: "Update your display name" },
-                      { icon: Phone, label: "Phone Number", desc: "Manage your phone" },
-                      { icon: Mail, label: "Email Address", desc: "Change your email" },
-                    ].map((item) => (
-                      <div key={item.label} className="flex items-center gap-3 p-3 rounded-xl border border-border hover:bg-muted/50 transition-colors cursor-pointer">
-                        <item.icon className="w-4 h-4 text-muted-foreground" />
-                        <div>
-                          <p className="text-sm font-medium text-foreground">{item.label}</p>
-                          <p className="text-xs text-muted-foreground">{item.desc}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="border-t border-border pt-4 space-y-2">
                     <button
-                      onClick={() => setConfirmAction("logout")}
-                      className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-foreground hover:bg-muted transition-colors"
+                      onClick={handleSave}
+                      className="px-6 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition-colors"
                     >
-                      <LogOut className="w-4 h-4 text-muted-foreground" />
-                      Log Out
-                    </button>
-                    <button
-                      onClick={() => setConfirmAction("delete")}
-                      className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-destructive hover:bg-destructive/10 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      Delete Account
+                      {saved ? "Saved ✓" : "Save"}
                     </button>
                   </div>
                 </div>
@@ -207,6 +176,22 @@ export const SettingsDialog = ({ open, onClose }: SettingsDialogProps) => {
                         </div>
                       </div>
                     ))}
+                  </div>
+                  <div className="border-t border-border pt-4 space-y-2">
+                    <button
+                      onClick={() => setConfirmAction("logout")}
+                      className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-foreground hover:bg-muted transition-colors"
+                    >
+                      <LogOut className="w-4 h-4 text-muted-foreground" />
+                      Log Out
+                    </button>
+                    <button
+                      onClick={() => setConfirmAction("delete")}
+                      className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Delete Account
+                    </button>
                   </div>
                 </div>
               )}
