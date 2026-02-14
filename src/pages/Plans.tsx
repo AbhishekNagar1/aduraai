@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const plans = [
@@ -52,7 +52,15 @@ const Plans = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center px-4 py-12">
+    <div className="min-h-screen bg-background flex flex-col items-center px-4 py-12 relative">
+      <button
+        onClick={() => navigate(-1)}
+        className="absolute top-6 right-6 p-2 rounded-full hover:bg-muted transition-colors"
+        aria-label="Close"
+      >
+        <X className="w-5 h-5 text-muted-foreground" />
+      </button>
+
       <h1 className="text-5xl font-bold text-foreground mb-8">Plans</h1>
 
       {/* Plan selector tabs */}
@@ -94,7 +102,7 @@ const Plans = () => {
             </ul>
             {plan.prices && selectedPlan === plan.name && (
               <div className="space-y-3">
-                <label className="flex items-center gap-3 cursor-pointer">
+                <label className="flex items-center gap-3 cursor-pointer" onClick={() => setBilling("month")}>
                   <span className={`w-5 h-5 rounded-full border-2 ${billing === "month" ? "bg-foreground border-foreground" : "border-muted-foreground"}`} />
                   <span className="text-sm font-medium border border-border rounded-full px-4 py-1.5">
                     {plan.prices.month}

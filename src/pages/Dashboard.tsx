@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { Play, Heart, Download, PanelLeft } from "lucide-react";
 import { GeneratingOverlay } from "@/components/GeneratingOverlay";
 import { CustomToast } from "@/components/CustomToast";
@@ -6,16 +6,12 @@ import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { GradientInput } from "@/components/dashboard/GradientInput";
 import { videoAPI, convertSliderToDuration } from "@/utils/api";
 
-const sampleVideos = [
-  "Photosynthesis",
-  "Hitler and Nazism",
-  "Nationalism in europe",
-  "CPU Scheduling Algorithms",
-  "Master Method",
-  "Foundations of C++",
-];
-
 type DashboardView = "form" | "video";
+
+interface VideoHistoryItem {
+  topic: string;
+  videoUrl: string;
+}
 
 const Dashboard = () => {
   const [topic, setTopic] = useState("");
@@ -30,12 +26,36 @@ const Dashboard = () => {
   const [liked, setLiked] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [videoUrl, setVideoUrl] = useState("");
+  const [videoHistory, setVideoHistory] = useState<VideoHistoryItem[]>([]);
+  const progressInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const progressTarget = useRef(0);
 
   const showToast = useCallback((msg: string, type: "error" | "success" = "error") => {
     setToastMsg(msg);
     setToastType(type);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 4000);
+  }, []);
+
+  // Smooth progress animation
+  const animateProgressTo = useCallback((target: number) => {
+    progressTarget.current = target;
+    if (progressInterval.current) clearInterval(progressInterval.current);
+    progressInterval.current = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= progressTarget.current) {
+          if (progressInterval.current) clearInterval(progressInterval.current);
+          return progressTarget.current;
+        }
+        return prev + 1;
+      });
+    }, 80);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (progressInterval.current) clearInterval(progressInterval.current);
+    };
   }, []);
 
   const handleGenerate = async () => {
@@ -50,27 +70,33 @@ const Dashboard = () => {
     try {
       const actualDuration = convertSliderToDuration(duration);
 
-      // Step 1: Generate content
-      setProgress(20);
+      animateProgressTo(30);
       const contentData = await videoAPI.generateContent(topic, actualDuration, detailLevel);
-      setProgress(50);
 
-      // Step 2: Generate video
+      animateProgressTo(65);
       const videoData = await videoAPI.generateVideo(contentData.content, contentData.presentation_path);
-      setProgress(90);
 
-      // Step 3: Set video URL
+      animateProgressTo(95);
       const url = videoAPI.getVideoUrl(videoData.video_path);
       setVideoUrl(url);
-      setProgress(100);
 
+      // Add to history
+      setVideoHistory((prev) => {
+        const exists = prev.some((v) => v.topic === topic);
+        if (exists) return prev;
+        return [{ topic, videoUrl: url }, ...prev];
+      });
+
+      animateProgressTo(100);
       setTimeout(() => {
         setGenerating(false);
         setView("video");
         showToast("Video generated successfully!", "success");
-      }, 400);
+      }, 600);
     } catch (error) {
+      if (progressInterval.current) clearInterval(progressInterval.current);
       setGenerating(false);
+      setProgress(0);
       showToast(error instanceof Error ? error.message : "Generation failed. Please try again.");
     }
   };
@@ -83,6 +109,15 @@ const Dashboard = () => {
   };
 
   const handleSelectVideo = (videoTopic: string) => {
+    // Check if it's in history
+    const historyItem = videoHistory.find((v) => v.topic === videoTopic);
+    if (historyItem) {
+      setTopic(historyItem.topic);
+      setVideoUrl(historyItem.videoUrl);
+      setView("video");
+      setLiked(false);
+      return;
+    }
     setTopic(videoTopic);
     handleGenerateFromTopic(videoTopic);
   };
@@ -92,21 +127,28 @@ const Dashboard = () => {
     setProgress(0);
     try {
       const actualDuration = convertSliderToDuration(duration);
-      setProgress(20);
+      animateProgressTo(30);
       const contentData = await videoAPI.generateContent(selectedTopic, actualDuration, detailLevel);
-      setProgress(50);
+      animateProgressTo(65);
       const videoData = await videoAPI.generateVideo(contentData.content, contentData.presentation_path);
-      setProgress(90);
+      animateProgressTo(95);
       const url = videoAPI.getVideoUrl(videoData.video_path);
       setVideoUrl(url);
-      setProgress(100);
+      setVideoHistory((prev) => {
+        const exists = prev.some((v) => v.topic === selectedTopic);
+        if (exists) return prev;
+        return [{ topic: selectedTopic, videoUrl: url }, ...prev];
+      });
+      animateProgressTo(100);
       setTimeout(() => {
         setGenerating(false);
         setView("video");
         setLiked(false);
-      }, 400);
+      }, 600);
     } catch (error) {
+      if (progressInterval.current) clearInterval(progressInterval.current);
       setGenerating(false);
+      setProgress(0);
       showToast(error instanceof Error ? error.message : "Generation failed. Please try again.");
     }
   };
@@ -123,12 +165,27 @@ const Dashboard = () => {
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
+  // Combine history topics with truncation for sidebar
+  const sidebarVideos = videoHistory.map((v) =>
+    v.topic.length > 24 ? v.topic.slice(0, 24) + "..." : v.topic
+  );
+
+  const handleSidebarSelect = (truncatedTopic: string) => {
+    const item = videoHistory.find((v) => {
+      const display = v.topic.length > 24 ? v.topic.slice(0, 24) + "..." : v.topic;
+      return display === truncatedTopic;
+    });
+    if (item) {
+      handleSelectVideo(item.topic);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-background">
       <DashboardSidebar
         open={sidebarOpen}
-        videos={sampleVideos}
-        onSelectVideo={handleSelectVideo}
+        videos={sidebarVideos}
+        onSelectVideo={handleSidebarSelect}
       />
 
       <div className="flex-1 flex flex-col">
@@ -165,9 +222,6 @@ const Dashboard = () => {
                   />
                   <div className="flex justify-between text-xs text-muted-foreground mt-1">
                     <span>{formatDuration(duration)}</span>
-                    <span className="text-primary font-medium">
-                      → {convertSliderToDuration(duration)} min video
-                    </span>
                     <span>20:00</span>
                   </div>
                 </div>
@@ -224,7 +278,7 @@ const Dashboard = () => {
                 </div>
               )}
               <div className="flex items-start justify-between mb-2">
-                <h2 className="text-xl font-bold text-foreground">{topic}</h2>
+                <h2 className="text-xl font-bold text-foreground truncate max-w-[85%]">{topic}</h2>
                 <button onClick={() => setLiked(!liked)}>
                   <Heart className={`w-6 h-6 ${liked ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
                 </button>
@@ -233,12 +287,7 @@ const Dashboard = () => {
                 <span className="text-sm text-foreground">Download</span>
                 <span className="inline-block text-xs bg-blue-100 text-blue-600 rounded-full px-2 py-0.5">Pro</span>
                 {videoUrl && (
-                  <a
-                    href={videoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ml-auto"
-                  >
+                  <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="ml-auto">
                     <Download className="w-4 h-4 text-foreground cursor-pointer" />
                   </a>
                 )}
