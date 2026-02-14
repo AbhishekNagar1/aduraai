@@ -4,6 +4,7 @@ import { GeneratingOverlay } from "@/components/GeneratingOverlay";
 import { CustomToast } from "@/components/CustomToast";
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
 import { GradientInput } from "@/components/dashboard/GradientInput";
+import { videoAPI, convertSliderToDuration } from "@/utils/api";
 
 const sampleVideos = [
   "Photosynthesis",
@@ -18,56 +19,102 @@ type DashboardView = "form" | "video";
 
 const Dashboard = () => {
   const [topic, setTopic] = useState("");
-  const [duration, setDuration] = useState(2.36);
-  const [detailLevel, setDetailLevel] = useState<"Basic" | "Medium" | "High">("Basic");
+  const [duration, setDuration] = useState(10);
+  const [detailLevel, setDetailLevel] = useState<"low" | "medium" | "high">("medium");
   const [view, setView] = useState<DashboardView>("form");
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [toastMsg, setToastMsg] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
+  const [toastType, setToastType] = useState<"error" | "success">("error");
   const [liked, setLiked] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [videoUrl, setVideoUrl] = useState("");
 
-  const showError = useCallback((msg: string) => {
+  const showToast = useCallback((msg: string, type: "error" | "success" = "error") => {
     setToastMsg(msg);
+    setToastType(type);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 4000);
   }, []);
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     if (!topic.trim()) {
-      showError("Please enter a topic to generate a video.");
+      showToast("Please enter a topic to generate a video.");
       return;
     }
+
     setGenerating(true);
     setProgress(0);
-    const interval = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 100) {
-          clearInterval(interval);
-          setGenerating(false);
-          if (Math.random() > 0.2) {
-            setView("video");
-          } else {
-            showError("Generation failed. Please try again.");
-          }
-          return 100;
-        }
-        return p + Math.floor(Math.random() * 8) + 2;
-      });
-    }, 300);
+
+    try {
+      const actualDuration = convertSliderToDuration(duration);
+
+      // Step 1: Generate content
+      setProgress(20);
+      const contentData = await videoAPI.generateContent(topic, actualDuration, detailLevel);
+      setProgress(50);
+
+      // Step 2: Generate video
+      const videoData = await videoAPI.generateVideo(contentData.content, contentData.presentation_path);
+      setProgress(90);
+
+      // Step 3: Set video URL
+      const url = videoAPI.getVideoUrl(videoData.video_path);
+      setVideoUrl(url);
+      setProgress(100);
+
+      setTimeout(() => {
+        setGenerating(false);
+        setView("video");
+        showToast("Video generated successfully!", "success");
+      }, 400);
+    } catch (error) {
+      setGenerating(false);
+      showToast(error instanceof Error ? error.message : "Generation failed. Please try again.");
+    }
   };
 
   const handleGenerateNew = () => {
     setView("form");
     setTopic("");
     setLiked(false);
+    setVideoUrl("");
   };
 
   const handleSelectVideo = (videoTopic: string) => {
     setTopic(videoTopic);
-    setView("video");
-    setLiked(false);
+    handleGenerateFromTopic(videoTopic);
+  };
+
+  const handleGenerateFromTopic = async (selectedTopic: string) => {
+    setGenerating(true);
+    setProgress(0);
+    try {
+      const actualDuration = convertSliderToDuration(duration);
+      setProgress(20);
+      const contentData = await videoAPI.generateContent(selectedTopic, actualDuration, detailLevel);
+      setProgress(50);
+      const videoData = await videoAPI.generateVideo(contentData.content, contentData.presentation_path);
+      setProgress(90);
+      const url = videoAPI.getVideoUrl(videoData.video_path);
+      setVideoUrl(url);
+      setProgress(100);
+      setTimeout(() => {
+        setGenerating(false);
+        setView("video");
+        setLiked(false);
+      }, 400);
+    } catch (error) {
+      setGenerating(false);
+      showToast(error instanceof Error ? error.message : "Generation failed. Please try again.");
+    }
+  };
+
+  const detailLabels: Record<string, string> = {
+    low: "Basic",
+    medium: "Medium",
+    high: "High",
   };
 
   const formatDuration = (val: number) => {
@@ -84,7 +131,6 @@ const Dashboard = () => {
         onSelectVideo={handleSelectVideo}
       />
 
-      {/* Main content */}
       <div className="flex-1 flex flex-col">
         <div className="flex items-center gap-3 p-4 border-b border-border">
           <button onClick={() => setSidebarOpen(!sidebarOpen)}>
@@ -110,15 +156,18 @@ const Dashboard = () => {
                   <p className="text-sm text-muted-foreground mb-2">Duration:</p>
                   <input
                     type="range"
-                    min={1}
+                    min={0}
                     max={20}
-                    step={0.01}
+                    step={0.5}
                     value={duration}
                     onChange={(e) => setDuration(parseFloat(e.target.value))}
                     className="w-full accent-primary"
                   />
                   <div className="flex justify-between text-xs text-muted-foreground mt-1">
                     <span>{formatDuration(duration)}</span>
+                    <span className="text-primary font-medium">
+                      → {convertSliderToDuration(duration)} min video
+                    </span>
                     <span>20:00</span>
                   </div>
                 </div>
@@ -126,7 +175,7 @@ const Dashboard = () => {
                 <div>
                   <p className="text-sm text-muted-foreground mb-2">Detailed Content:</p>
                   <div className="flex gap-3">
-                    {(["Basic", "Medium", "High"] as const).map((level) => (
+                    {(["low", "medium", "high"] as const).map((level) => (
                       <button
                         key={level}
                         onClick={() => setDetailLevel(level)}
@@ -136,7 +185,7 @@ const Dashboard = () => {
                             : "border border-border text-foreground hover:bg-muted"
                         }`}
                       >
-                        {level}
+                        {detailLabels[level]}
                       </button>
                     ))}
                   </div>
@@ -159,9 +208,21 @@ const Dashboard = () => {
             </div>
           ) : (
             <div className="w-full max-w-[720px]">
-              <div className="rounded-3xl bg-muted aspect-video flex items-center justify-center mb-4">
-                <Play className="w-12 h-12 text-muted-foreground" />
-              </div>
+              {videoUrl ? (
+                <div className="rounded-3xl overflow-hidden bg-muted aspect-video mb-4">
+                  <video
+                    controls
+                    className="w-full h-full object-contain"
+                    src={videoUrl}
+                  >
+                    Your browser does not support the video tag.
+                  </video>
+                </div>
+              ) : (
+                <div className="rounded-3xl bg-muted aspect-video flex items-center justify-center mb-4">
+                  <Play className="w-12 h-12 text-muted-foreground" />
+                </div>
+              )}
               <div className="flex items-start justify-between mb-2">
                 <h2 className="text-xl font-bold text-foreground">{topic}</h2>
                 <button onClick={() => setLiked(!liked)}>
@@ -171,7 +232,16 @@ const Dashboard = () => {
               <div className="flex items-center gap-2 mb-6">
                 <span className="text-sm text-foreground">Download</span>
                 <span className="inline-block text-xs bg-blue-100 text-blue-600 rounded-full px-2 py-0.5">Pro</span>
-                <Download className="w-4 h-4 text-foreground ml-auto cursor-pointer" />
+                {videoUrl && (
+                  <a
+                    href={videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-auto"
+                  >
+                    <Download className="w-4 h-4 text-foreground cursor-pointer" />
+                  </a>
+                )}
               </div>
               <button
                 onClick={handleGenerateNew}
@@ -185,7 +255,7 @@ const Dashboard = () => {
       </div>
 
       <GeneratingOverlay progress={Math.min(progress, 100)} visible={generating} />
-      <CustomToast message={toastMsg} visible={toastVisible} onClose={() => setToastVisible(false)} />
+      <CustomToast message={toastMsg} visible={toastVisible} onClose={() => setToastVisible(false)} type={toastType} />
     </div>
   );
 };
