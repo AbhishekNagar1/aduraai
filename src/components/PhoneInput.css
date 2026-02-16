@@ -1,0 +1,95 @@
+/* Custom styles for react-phone-input-2 to match the design system */
+.react-tel-input {
+  width: 100% !important;
+}
+
+.react-tel-input .form-control {
+  width: 100% !important;
+  height: 42px !important;
+  padding: 12px 20px 12px 60px !important;
+  border-radius: 9999px !important;
+  border: 1px solid hsl(var(--border)) !important;
+  background-color: transparent !important;
+  color: hsl(var(--foreground)) !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25rem !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.react-tel-input .form-control:focus {
+  border-color: hsl(var(--ring)) !important;
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2) !important;
+}
+
+.react-tel-input .form-control::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.react-tel-input .flag-dropdown {
+  border-radius: 9999px 0 0 9999px !important;
+  border: 1px solid hsl(var(--border)) !important;
+  background-color: transparent !important;
+  border-right: none !important;
+}
+
+.react-tel-input .flag-dropdown:hover {
+  background-color: hsl(var(--muted) / 0.5) !important;
+}
+
+.react-tel-input .selected-flag {
+  width: 50px !important;
+  padding: 0 0 0 16px !important;
+  border-radius: 9999px 0 0 9999px !important;
+}
+
+.react-tel-input .country-list {
+  border-radius: 12px !important;
+  border: 1px solid hsl(var(--border)) !important;
+  background-color: hsl(var(--background)) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+  max-height: 240px !important;
+}
+
+.react-tel-input .country-list .country {
+  padding: 12px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.react-tel-input .country-list .country:hover {
+  background-color: hsl(var(--muted) / 0.5) !important;
+}
+
+.react-tel-input .country-list .country-name {
+  color: hsl(var(--foreground)) !important;
+  font-size: 0.875rem !important;
+}
+
+.react-tel-input .country-list .dial-code {
+  color: hsl(var(--muted-foreground)) !important;
+  font-size: 0.75rem !important;
+}
+
+.react-tel-input .country-list .search {
+  padding: 12px 16px !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  margin-bottom: 4px !important;
+}
+
+.react-tel-input .country-list .search-box {
+  width: 100% !important;
+  padding: 8px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid hsl(var(--border)) !important;
+  background-color: transparent !important;
+  color: hsl(var(--foreground)) !important;
+  font-size: 0.875rem !important;
+}
+
+.react-tel-input .country-list .search-box:focus {
+  outline: none !important;
+  border-color: hsl(var(--ring)) !important;
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2) !important;
+}

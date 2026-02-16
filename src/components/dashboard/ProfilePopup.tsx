@@ -5,9 +5,13 @@ import {
   X, User, Mail, Phone, Image, Palette, CreditCard,
   LogOut, Trash2, HelpCircle, FileText, Info, Settings
 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction
+} from "@/components/ui/alert-dialog";
 import profilePhoto from "@/assets/profile-photo.svg";
 import { SettingsDialog } from "./SettingsDialog";
-
+import { useAuth } from "@/contexts/AuthContext";
 interface ProfilePopupProps {
   open: boolean;
   onClose: () => void;
@@ -21,7 +25,9 @@ const quickItems = [
 
 export const ProfilePopup = ({ open, onClose }: ProfilePopupProps) => {
   const navigate = useNavigate();
+  const { user, userProfile, signOut } = useAuth();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   const handleAction = (action?: string) => {
     if (action === "settings") {
@@ -35,8 +41,7 @@ export const ProfilePopup = ({ open, onClose }: ProfilePopupProps) => {
       return;
     }
     if (action === "logout") {
-      onClose();
-      navigate("/");
+      setConfirmLogout(true);
       return;
     }
     onClose();
@@ -55,10 +60,18 @@ export const ProfilePopup = ({ open, onClose }: ProfilePopupProps) => {
               className="fixed left-4 bottom-4 z-50 w-[280px] bg-background rounded-2xl border border-border shadow-2xl overflow-hidden"
             >
               <div className="flex items-center gap-3 p-4 border-b border-border">
-                <img src={profilePhoto} alt="Profile" className="w-10 h-10 rounded-full" />
+                <img 
+                  src={userProfile?.profile_image_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || profilePhoto} 
+                  alt="Profile" 
+                  className="w-10 h-10 rounded-full object-cover" 
+                  onError={(e) => {
+                    e.currentTarget.src = profilePhoto;
+                  }}
+                />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground truncate">Abhishek Nagar</p>
-                  <p className="text-xs text-muted-foreground truncate">abhishek@email.com</p>
+                  <p className="text-sm font-semibold text-foreground truncate">
+                    {userProfile?.full_name || "User"}
+                  </p>
                 </div>
                 <button onClick={onClose} className="p-1 rounded-full hover:bg-muted transition-colors">
                   <X className="w-4 h-4 text-muted-foreground" />
@@ -85,6 +98,25 @@ export const ProfilePopup = ({ open, onClose }: ProfilePopupProps) => {
         )}
       </AnimatePresence>
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      
+      {/* Logout Confirmation Dialog */}
+      <AlertDialog open={confirmLogout} onOpenChange={setConfirmLogout}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Log Out</AlertDialogTitle>
+            <AlertDialogDescription>Are you sure you want to log out? You'll need to sign in again.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={async () => {
+              setConfirmLogout(false);
+              onClose();
+              await signOut();
+              navigate("/");
+            }}>Log Out</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };

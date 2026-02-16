@@ -1,22 +1,20 @@
-# Welcome to your Lovable project
+# Welcome to Adura AI
 
-## Project info
+## Project Info
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+This is the Adura AI project.
 
 ## How can I edit this code?
 
 There are several ways of editing your application.
 
-**Use Lovable**
+**Local Development**
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
+To make changes to this project, edit the source code directly in this repository.
 
 **Use your preferred IDE**
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+If you want to work locally using your own IDE, you can clone this repo and push changes.
 
 The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
 
@@ -59,15 +57,37 @@ This project is built with:
 - React
 - shadcn-ui
 - Tailwind CSS
+- Supabase (Backend & Authentication)
+
+## 🔐 Security & Environment Variables
+
+This project uses environment variables for sensitive configuration:
+
+- `VITE_SUPABASE_URL` - Your Supabase project URL
+- `VITE_SUPABASE_ANON_KEY` - Your Supabase anonymous key
+- `VITE_API_BASE_URL` - Your backend API URL
+
+**Security Best Practices:**
+1. Never commit `.env` files to version control
+2. Use `.env.example` as a template
+3. Run security checks before committing: `npm run security-check`
+4. All sensitive data is properly excluded via `.gitignore`
+
+To set up your environment:
+1. Copy `.env.example` to `.env`
+2. Fill in your actual values
+3. Keep `.env` file secure and never share it
 
 ## How can I deploy this project?
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## How can I deploy this project?
 
-## Can I connect a custom domain to my Lovable project?
+Deployment instructions will depend on your chosen hosting platform.
+
+## Can I connect a custom domain?
 
 Yes, you can!
 
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Refer to your hosting provider's documentation for setting up a custom domain.
